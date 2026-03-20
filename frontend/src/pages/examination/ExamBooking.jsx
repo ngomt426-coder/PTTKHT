@@ -5,7 +5,8 @@ import StepIndicator from '../../components/StepIndicator';
 import { api, formatCurrency, calculateAge, getDayName } from '../../services/api';
 import { 
   User, Stethoscope, Package, CalendarDays, Clock, 
-  ChevronRight, AlertCircle, CheckCircle2, ChevronLeft, Building2 
+  ChevronRight, AlertCircle, CheckCircle2, ChevronLeft, Building2,
+  X, Info, List, ClipboardList
 } from 'lucide-react';
 
 const STEPS = ['Chọn bệnh nhi', 'Loại khám', 'Chọn BS/Gói', 'Chọn giờ', 'Lý do', 'Xác nhận', 'Hoàn tất'];
@@ -24,6 +25,7 @@ export default function ExamBooking() {
   const [selectedDoctor, setSelectedDoctor] = useState(null);
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [showOtherPackages, setShowOtherPackages] = useState(false);
+  const [detailPackage, setDetailPackage] = useState(null);
   const [selectedDept, setSelectedDept] = useState('');
   const [selectedDate, setSelectedDate] = useState('');
   const [selectedTime, setSelectedTime] = useState('');
@@ -223,23 +225,31 @@ export default function ExamBooking() {
               <div
                 key={pkg.id}
                 className={`package-card ${selectedPackage?.id === pkg.id ? 'selected' : ''}`}
-                onClick={() => { setSelectedPackage(pkg); setStep(3); }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div className="package-name" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <Package size={18} style={{ color: 'var(--primary)' }} /> {pkg.name}
-                    {pkg.popular && <span className="package-badge" style={{ marginLeft: 8 }}>Phổ biến</span>}
+                <div onClick={() => { setSelectedPackage(pkg); setStep(3); }} style={{ cursor: 'pointer' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <div className="package-name" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <Package size={18} style={{ color: 'var(--primary)' }} /> {pkg.name}
+                      {pkg.popular && <span className="package-badge" style={{ marginLeft: 8 }}>Phổ biến</span>}
+                    </div>
                   </div>
+                  <div className="package-desc">{pkg.description}</div>
+                  <div className="text-xs text-muted mb-8" style={{ display: 'flex', gap: 12 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={12} /> {pkg.duration}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><User size={12} /> {pkg.ageRange}</span>
+                  </div>
+                  <ul className="package-services">
+                    {pkg.includedServices.slice(0, 3).map((s, i) => <li key={i}>{s}</li>)}
+                  </ul>
+                  <div className="package-price" style={{ marginTop: 8 }}>{formatCurrency(pkg.price)}</div>
                 </div>
-                <div className="package-desc">{pkg.description}</div>
-                <div className="text-xs text-muted mb-8" style={{ display: 'flex', gap: 12 }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={12} /> {pkg.duration}</span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><User size={12} /> {pkg.ageRange}</span>
-                </div>
-                <ul className="package-services">
-                  {pkg.includedServices.slice(0, 3).map((s, i) => <li key={i}>{s}</li>)}
-                </ul>
-                <div className="package-price" style={{ marginTop: 8 }}>{formatCurrency(pkg.price)}</div>
+                <button
+                  className="btn btn-outline btn-sm"
+                  style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 4, width: '100%', justifyContent: 'center' }}
+                  onClick={(e) => { e.stopPropagation(); setDetailPackage(pkg); }}
+                >
+                  <Info size={14} /> Xem chi tiết gói
+                </button>
               </div>
             ))}
 
@@ -248,7 +258,7 @@ export default function ExamBooking() {
               <div 
                 className="package-card" 
                 onClick={() => setShowOtherPackages(true)}
-                style={{ border: '1px dashed var(--border)', background: '#FAFAFA' }}
+                style={{ border: '1px dashed var(--border)', background: '#FAFAFA', cursor: 'pointer' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div className="font-bold" style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-primary)' }}>
@@ -265,30 +275,126 @@ export default function ExamBooking() {
               <div
                 key={pkg.id}
                 className={`package-card ${selectedPackage?.id === pkg.id ? 'selected' : ''}`}
-                onClick={() => setSelectedPackage(pkg)}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div className="package-name">
-                    {pkg.name}
+                <div onClick={() => setSelectedPackage(pkg)} style={{ cursor: 'pointer' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <div className="package-name">
+                      {pkg.name}
+                    </div>
                   </div>
-                </div>
-                <div className="package-desc">{pkg.description}</div>
-                <div className="text-xs text-muted mb-8" style={{ display: 'flex', gap: 12 }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={12} /> {pkg.duration}</span>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><User size={12} /> {pkg.ageRange}</span>
-                </div>
-                <ul className="package-services">
-                  {pkg.includedServices.slice(0, 4).map((s, i) => <li key={i}>{s}</li>)}
-                  {pkg.includedServices.length > 4 && <li style={{ color: 'var(--primary)' }}>+{pkg.includedServices.length - 4} dịch vụ khác</li>}
-                </ul>
-                {pkg.preparationNotes && pkg.preparationNotes.length > 0 && (
-                  <div style={{ background: '#FFF8E1', padding: '8px 10px', borderRadius: 8, fontSize: '0.75rem', color: '#F57F17', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <AlertCircle size={14} /> {pkg.preparationNotes[0]}
+                  <div className="package-desc">{pkg.description}</div>
+                  <div className="text-xs text-muted mb-8" style={{ display: 'flex', gap: 12 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={12} /> {pkg.duration}</span>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><User size={12} /> {pkg.ageRange}</span>
                   </div>
-                )}
-                <div className="package-price">{formatCurrency(pkg.price)}</div>
+                  <ul className="package-services">
+                    {pkg.includedServices.slice(0, 4).map((s, i) => <li key={i}>{s}</li>)}
+                    {pkg.includedServices.length > 4 && <li style={{ color: 'var(--primary)' }}>+{pkg.includedServices.length - 4} dịch vụ khác</li>}
+                  </ul>
+                  {pkg.preparationNotes && pkg.preparationNotes.length > 0 && (
+                    <div style={{ background: '#FFF8E1', padding: '8px 10px', borderRadius: 8, fontSize: '0.75rem', color: '#F57F17', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <AlertCircle size={14} /> {pkg.preparationNotes[0]}
+                    </div>
+                  )}
+                  <div className="package-price">{formatCurrency(pkg.price)}</div>
+                </div>
+                <button
+                  className="btn btn-outline btn-sm"
+                  style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 4, width: '100%', justifyContent: 'center' }}
+                  onClick={(e) => { e.stopPropagation(); setDetailPackage(pkg); }}
+                >
+                  <Info size={14} /> Xem chi tiết gói
+                </button>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Package Detail Modal */}
+        {detailPackage && (
+          <div style={{
+            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+            background: 'rgba(0,0,0,0.5)', zIndex: 1000,
+            display: 'flex', alignItems: 'flex-end', justifyContent: 'center'
+          }} onClick={() => setDetailPackage(null)}>
+            <div style={{
+              background: 'white', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 480,
+              maxHeight: '85vh', overflow: 'auto', padding: '20px 16px 24px',
+              animation: 'slideUp 0.3s ease'
+            }} onClick={e => e.stopPropagation()}>
+              {/* Header */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <h3 style={{ margin: 0, fontSize: '1.1rem' }}>Chi tiết gói khám</h3>
+                <button onClick={() => setDetailPackage(null)} style={{ background: '#F5F5F5', border: 'none', borderRadius: '50%', width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Package Name & Price */}
+              <div style={{ background: 'var(--primary-light, #E3F2FD)', borderRadius: 12, padding: 16, marginBottom: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <Package size={20} style={{ color: 'var(--primary)' }} />
+                  <span style={{ fontWeight: 700, fontSize: '1.05rem' }}>{detailPackage.name}</span>
+                  {detailPackage.popular && <span className="package-badge">Phổ biến</span>}
+                </div>
+                <div style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: 8 }}>{detailPackage.description}</div>
+                <div style={{ display: 'flex', gap: 16, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={13} /> {detailPackage.duration}</span>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><User size={13} /> {detailPackage.ageRange}</span>
+                </div>
+                <div style={{ fontWeight: 700, fontSize: '1.2rem', color: 'var(--primary)', marginTop: 8 }}>{formatCurrency(detailPackage.price)}</div>
+              </div>
+
+              {/* Included Services */}
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <List size={16} style={{ color: 'var(--primary)' }} /> Dịch vụ bao gồm
+                </div>
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                  {detailPackage.includedServices.map((s, i) => (
+                    <li key={i} style={{ padding: '6px 10px', display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', background: i % 2 === 0 ? '#FAFAFA' : 'white', borderRadius: 6 }}>
+                      <CheckCircle2 size={14} style={{ color: '#4CAF50', flexShrink: 0 }} /> {s}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Departments */}
+              {detailPackage.departments && detailPackage.departments.length > 0 && (
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <Building2 size={16} style={{ color: 'var(--primary)' }} /> Khoa khám liên quan
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    {detailPackage.departments.map((dept, i) => (
+                      <span key={i} style={{ background: '#E8F5E9', color: '#2E7D32', padding: '4px 10px', borderRadius: 20, fontSize: '0.78rem', fontWeight: 500 }}>{dept}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Preparation Notes */}
+              {detailPackage.preparationNotes && detailPackage.preparationNotes.length > 0 && (
+                <div style={{ background: '#FFF8E1', borderRadius: 10, padding: 12, marginBottom: 16 }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.85rem', color: '#F57F17', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <ClipboardList size={15} /> Lưu ý trước khi khám
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.82rem', color: '#795548' }}>
+                    {detailPackage.preparationNotes.map((note, i) => (
+                      <li key={i} style={{ padding: '2px 0' }}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Select Button */}
+              <button
+                className="btn btn-primary btn-full btn-lg"
+                onClick={() => { setSelectedPackage(detailPackage); setDetailPackage(null); setStep(3); }}
+              >
+                Chọn gói này
+              </button>
+            </div>
           </div>
         )}
 

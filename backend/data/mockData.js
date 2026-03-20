@@ -160,36 +160,39 @@ const doctors = [
 const packages = [
   {
     id: 'pkg-robot',
-    name: 'Robot',
+    name: 'Gói Khám Cơ Bản',
     price: 200000,
     description: 'Khám nhi tiêu chuẩn với các dịch vụ bổ trợ.',
     duration: '1-2 giờ',
     ageRange: '0-15 tuổi',
     includedServices: ['Khám Nhi tổng quát', 'Tư vấn dinh dưỡng cơ bản'],
+    departments: ['Nhi tổng quát'],
     preparationNotes: ['Mang theo sổ khám bệnh'],
     popular: false,
     isFixed: true
   },
   {
     id: 'pkg-sieunhan',
-    name: 'Superman',
+    name: 'Gói Khám Toàn Diện',
     price: 300000,
     description: 'Gói khám toàn diện, bao quát các vấn đề sức khỏe phổ biến.',
     duration: '2-3 giờ',
     ageRange: '0-15 tuổi',
     includedServices: ['Khám Nhi tổng quát', 'Xét nghiệm máu & nước tiểu cơ bản', 'Tư vấn dinh dưỡng'],
+    departments: ['Nhi tổng quát', 'Xét nghiệm'],
     preparationNotes: ['Trẻ nhịn ăn 8 tiếng trước khi xét nghiệm'],
     popular: true,
     isFixed: true
   },
   {
     id: 'pkg-tenlua',
-    name: 'Busy Parent',
+    name: 'Gói Khám Nhanh VIP',
     price: 500000,
     description: 'Khám nhanh ưu tiên, không phải chờ đợi lâu tại các khâu.',
     duration: '1 giờ',
     ageRange: '0-15 tuổi',
     includedServices: ['Khám Nhi chuyên gia', 'Ưu tiên lấy mẫu xét nghiệm', 'Bác sĩ giải thích chi tiết riêng'],
+    departments: ['Nhi tổng quát', 'Xét nghiệm'],
     preparationNotes: ['Mang theo hồ sơ sức khỏe cũ'],
     popular: true,
     isFixed: true
@@ -208,6 +211,7 @@ const packages = [
       'Xét nghiệm nước tiểu',
       'Kiểm tra thị lực, thính lực'
     ],
+    departments: ['Nhi tổng quát', 'Xét nghiệm', 'Mắt', 'Tai Mũi Họng'],
     preparationNotes: ['Trẻ nhịn ăn 8 tiếng trước khi xét nghiệm máu'],
     popular: false,
     isFixed: false
@@ -224,6 +228,7 @@ const packages = [
       'Điện tâm đồ (ECG)',
       'Siêu âm tim (Echocardiography)'
     ],
+    departments: ['Tim mạch', 'Xét nghiệm'],
     preparationNotes: ['Không cần nhịn ăn', 'Mang theo kết quả siêu âm cũ'],
     popular: false,
     isFixed: false
@@ -240,6 +245,7 @@ const packages = [
       'Đo chức năng hô hấp (Spirometry)',
       'Test dị ứng da (Skin Prick Test)'
     ],
+    departments: ['Hô hấp', 'Xét nghiệm'],
     preparationNotes: ['Ngưng thuốc kháng histamine 5 ngày', 'Không bôi kem vùng cánh tay'],
     popular: false,
     isFixed: false
